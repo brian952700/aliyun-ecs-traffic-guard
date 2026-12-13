@@ -9,6 +9,7 @@ units=/etc/systemd/system
 sha=d3750909b4176885091dec39cc23db09b45f9742ba2255b94065f766954a668d
 url=https://raw.githubusercontent.com/brian952700/aliyun-ecs-traffic-guard/main/guard.py
 
+main() {
 if (( EUID != 0 )); then
     echo '请使用 root 运行，或在命令前加 sudo。' >&2
     exit 1
@@ -21,7 +22,6 @@ if (( $(systemctl --version | awk 'NR==1 {print $2}') < 247 )); then
     echo '需要 systemd 247 或更高版本。' >&2
     exit 1
 fi
-exec </dev/tty
 tmp=$(mktemp -d)
 trap 'rm -f -- "$tmp/guard.py"; rmdir -- "$tmp"' EXIT
 echo '正在检查系统依赖…'
@@ -90,3 +90,7 @@ echo '只读检查    ecs-guard --check'
 echo '重新配置    ecs-guard --configure'
 echo "查看日志    journalctl -u $name.service -n 30 --no-pager"
 echo "暂停定时    systemctl disable --now $name.timer"
+}
+
+# 先读完整个函数，再从终端读取交互输入，兼容 curl | bash。
+main </dev/tty

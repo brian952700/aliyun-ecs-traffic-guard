@@ -11,15 +11,30 @@
 
 **请部署在另一台常在线的主机上。** 如果安装在被控 ECS 上，它关机后就无法再运行定时任务。维护期间需要保持关机时，请先暂停定时器。
 
-## Debian 一键安装
+## 推荐一键安装命令
 
 适用于以 systemd 启动的 Debian 12 / 13。需要可交互的 SSH 或本机终端，以及对 Debian 软件源、GitHub Raw、PyPI 和阿里云 API 的网络访问。先用 `sudo -i` 切换至 root，已经是 root 可直接复制以下整行。
 
 ```bash
-apt-get update && apt-get install -y ca-certificates curl && (f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL --retry 3 https://raw.githubusercontent.com/brian952700/aliyun-ecs-traffic-guard/main/install.sh -o "$f" && echo "2339e6a6bf34a98f76890ba25782055f836611c1964fa293906e275bc53b2af3  $f" | sha256sum -c - && bash "$f")
+curl -fsSL https://raw.githubusercontent.com/brian952700/aliyun-ecs-traffic-guard/main/install.sh | bash
 ```
 
-命令会准备下载工具并校验安装脚本。安装器会校验 Python 文件，按需安装 Python 3、venv、证书和两个阿里云 SDK，使用独立虚拟环境。安装前也可以先阅读 [安装脚本](install.sh) 和 [主程序](guard.py)。
+如果提示找不到 `curl` 或缺少 CA 证书，先执行以下命令，再运行上面的安装命令。
+
+```bash
+apt-get update && apt-get install -y curl ca-certificates
+```
+
+<details>
+<summary>可选：下载并校验安装脚本的 SHA-256 后再执行</summary>
+
+```bash
+apt-get update && apt-get install -y ca-certificates curl && (f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -fsSL --retry 3 https://raw.githubusercontent.com/brian952700/aliyun-ecs-traffic-guard/main/install.sh -o "$f" && echo "54d01eab69582c445b6e4a93901eff96f93e242eaad7bbc1fc521cc638753560  $f" | sha256sum -c - && bash "$f")
+```
+
+</details>
+
+安装器会校验 Python 文件，按需安装 Python 3、venv、证书和两个阿里云 SDK，使用独立虚拟环境。安装前也可以先阅读 [安装脚本](install.sh) 和 [主程序](guard.py)。
 
 按提示依次输入以下四项。
 
